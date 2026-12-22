@@ -165,7 +165,11 @@ function enterApp(name){
   document.getElementById("userBar").style.display="block";
   showBest();show("home");
 }
-function doRegister(){
+async function hashPass(p){
+  const buf=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(p+"quiz-sol-2026"));
+  return [...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,"0")).join("");
+}
+async function doRegister(){
   let n=document.getElementById("loginName").value.trim();
   let p=document.getElementById("loginPass").value;
   let info=document.getElementById("loginInfo");
@@ -173,14 +177,22 @@ function doRegister(){
   if(p.length<4){info.textContent="Hasło min. 4 znaki";return}
   let u=users();
   if(u[n]){info.textContent="Taki użytkownik już istnieje, kliknij Zaloguj się";return}
-  u[n]=p;saveUsers(u);enterApp(n);
+  u[n]=await hashPass(p);
+  saveUsers(u);
+  enterApp(n);
 }
-function doLogin(){
+async function doLogin(){
   let n=document.getElementById("loginName").value.trim();
   let p=document.getElementById("loginPass").value;
   let u=users();
-  if(u[n]&&u[n]===p)enterApp(n);
-  else document.getElementById("loginInfo").textContent="Zła nazwa albo hasło. Nie masz konta? Kliknij Załóż konto";
+  let h=await hashPass(p);
+  if(u[n]===h){
+    enterApp(n);
+  }else if(u[n]===p){
+    u[n]=h;saveUsers(u);enterApp(n);
+  }else{
+    document.getElementById("loginInfo").textContent="Zła nazwa albo hasło. Nie masz konta? Kliknij Załóż konto";
+  }
 }
 function guest(){enterApp("Gość")}
 function logout(){
