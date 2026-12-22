@@ -78,7 +78,6 @@ input{width:100%;padding:13px;margin:7px 0;border:2px solid #eee;border-radius:1
 <div id="countScreen" class="screen"><h1 id="countTitle"></h1>
 <button class="big" onclick="start(5)">5 pytań</button>
 <button class="big" onclick="start(10)">10 pytań</button>
-<button class="big" onclick="start(29)">29 pytań</button>
 <button class="big" onclick="start(50)">50 pytań</button>
 <button class="big" onclick="start(100)">100 pytań</button>
 <button onclick="backCount()">← Wróć</button></div>
@@ -149,18 +148,41 @@ biedronka:[["Nóg?","4","6","8","10",1,"6."],["Co jedzi?","Liście","Mszyce","Se
 };
 
 let mode="",subject="",subjectLabel="",klasa=0,cat="",an="",path="",A=[],i=0,sc=0,tot=0;
-let currentUser=store.getItem("quizUser")||"";
 
 function show(id){document.querySelectorAll(".screen").forEach(x=>x.style.display="none");document.getElementById(id).style.display="block"}
 function users(){try{return JSON.parse(store.getItem("quizUsers")||"{}")}catch(e){return{}}}
 function saveUsers(u){store.setItem("quizUsers",JSON.stringify(u))}
-function bestKey(){return "quizBest_"+currentUser}
+
+const NAME_KEY="quiz-klucz-2026";
+function encName(name){
+  const bytes=new TextEncoder().encode(name);
+  const key=new TextEncoder().encode(NAME_KEY);
+  let out="";
+  bytes.forEach((b,j)=>{out+=String.fromCharCode(b ^ key[j%key.length])});
+  return btoa(out);
+}
+function decName(enc){
+  try{
+    const raw=atob(enc);
+    const key=new TextEncoder().encode(NAME_KEY);
+    let bytes=new Uint8Array(raw.length);
+    for(let j=0;j<raw.length;j++)bytes[j]=raw.charCodeAt(j) ^ key[j%key.length];
+    return new TextDecoder().decode(bytes);
+  }catch(e){return enc}
+}
+let currentUser="";
+try{
+  const raw=store.getItem("quizUser");
+  if(raw) currentUser=decName(raw);
+}catch(e){currentUser=""}
+
+function bestKey(){return "quizBest_"+encName(currentUser)}
 function showBest(){
   let b=store.getItem(bestKey());
   document.getElementById("bestScore").textContent=b?("🏆 Najlepszy wynik: "+b):"🏆 Brak wyniku";
 }
 function enterApp(name){
-  currentUser=name;store.setItem("quizUser",name);
+  currentUser=name;store.setItem("quizUser",encName(name));
   document.getElementById("userName").textContent="👤 "+name;
   document.getElementById("userBar").style.display="block";
   showBest();show("home");
@@ -176,8 +198,9 @@ async function doRegister(){
   if(n.length<3){info.textContent="Nazwa min. 3 znaki";return}
   if(p.length<4){info.textContent="Hasło min. 4 znaki";return}
   let u=users();
-  if(u[n]){info.textContent="Taki użytkownik już istnieje, kliknij Zaloguj się";return}
-  u[n]=await hashPass(p);
+  let key=encName(n);
+  if(u[key]||u[n]){info.textContent="Taki użytkownik już istnieje, kliknij Zaloguj się";return}
+  u[key]=await hashPass(p);
   saveUsers(u);
   enterApp(n);
 }
@@ -186,10 +209,15 @@ async function doLogin(){
   let p=document.getElementById("loginPass").value;
   let u=users();
   let h=await hashPass(p);
-  if(u[n]===h){
+  let key=encName(n);
+  if(u[key]===h){
     enterApp(n);
+  }else if(u[n]===h){
+    // stare konto sprzed szyfrowania nazwy - przenosimy na zaszyfrowany klucz
+    u[key]=h;delete u[n];saveUsers(u);enterApp(n);
   }else if(u[n]===p){
-    u[n]=h;saveUsers(u);enterApp(n);
+    // stare konto sprzed szyfrowania hasła
+    u[key]=h;delete u[n];saveUsers(u);enterApp(n);
   }else{
     document.getElementById("loginInfo").textContent="Zła nazwa albo hasło. Nie masz konta? Kliknij Załóż konto";
   }
