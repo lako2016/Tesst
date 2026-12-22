@@ -1,67 +1,253 @@
-<!doctype html>
-<html lang="pl">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#fff7ed">
-  <meta name="description" content="Polski quiz edukacyjny dla dzieci i dorosłych. Sprawdź swoją wiedzę ze szkoły i o zwierzętach.">
-  <title>Quiz — nauka przez zabawę</title>
-  <style>
-    :root{font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:#1f2937;background:#fff7ed;font-synthesis:none;text-rendering:optimizeLegibility}
-    *{box-sizing:border-box}body{margin:0;padding:24px 16px;min-height:100vh}.app{max-width:680px;margin:0 auto;background:#fff;padding:clamp(20px,5vw,36px);border-radius:24px;box-shadow:0 16px 50px #7c2d1212}h1,h2{text-align:center;margin-top:0}h1{font-size:clamp(1.7rem,5vw,2.4rem)}.sub{text-align:center;color:#64748b;margin-top:-10px;margin-bottom:24px}.bar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:20px}.bar button{width:auto;margin:0;padding:8px 12px}.screen[hidden]{display:none!important}button{width:100%;padding:14px 16px;margin:7px 0;border:2px solid #e5e7eb;background:#fafafa;border-radius:14px;font:inherit;font-weight:600;cursor:pointer;text-align:left;transition:transform .12s,border-color .12s,background .12s}button:hover:not(:disabled){transform:translateY(-1px);border-color:#cbd5e1}button:focus-visible{outline:3px solid #93c5fd;outline-offset:2px}button:disabled{cursor:default}.primary,.subject{background:#2563eb;color:#fff;border:0;text-align:center}.green{background:#16a34a;color:#fff;border:0;text-align:center}.orange{background:#f97316;color:#fff;border:0;text-align:center}.back{background:#f8fafc;text-align:center}.answers{display:grid;gap:4px}.answer.correct{background:#dcfce7;border-color:#86efac}.answer.wrong{background:#fee2e2;border-color:#fca5a5}.notice{min-height:28px;text-align:center;font-weight:600}.progress{font-size:.95rem;color:#64748b}.score{text-align:center;font-weight:700}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 10px}.grid button{ text-align:center}.pill{display:inline-block;background:#eff6ff;color:#1d4ed8;padding:5px 10px;border-radius:999px;font-size:.85rem;font-weight:700}.small{font-size:.9rem;color:#64748b;text-align:center}@media(max-width:420px){body{padding:10px}.app{border-radius:18px}.grid{gap:2px 6px}}
-  </style>
-</head>
-<body>
-<main class="app">
-  <header class="bar"><span id="player" class="pill">Grasz jako gość</span><button id="logout" class="back" type="button">Zmień gracza</button></header>
-  <section id="welcome" class="screen"><h1>🎓 Quiz</h1><p class="sub">Wybierz temat i sprawdź swoją wiedzę!</p><label for="name">Twoja nazwa (opcjonalnie)</label><input id="name" maxlength="24" autocomplete="nickname" placeholder="np. Ala" style="width:100%;padding:13px;margin:8px 0 12px;border:2px solid #e5e7eb;border-radius:12px;font:inherit"><button id="play" class="primary" type="button">Zaczynamy!</button><p class="small">Wyniki są zapisywane tylko w tej przeglądarce.</p></section>
-  <section id="home" class="screen" hidden><h1>Wybierz quiz</h1><p class="sub">Czego chcesz się dziś nauczyć?</p><button class="subject" data-screen="school">🏫 Szkoła</button><button class="green" data-screen="animals">🐾 Zwierzęta</button><p id="best" class="small"></p></section>
-  <section id="school" class="screen" hidden><h1>🏫 Szkoła</h1><p class="sub">Wybierz przedmiot</p><div id="subjects" class="grid"></div><button class="back" data-screen="home">← Wróć</button></section>
-  <section id="animals" class="screen" hidden><h1>🐾 Zwierzęta</h1><p class="sub">Wybierz kategorię</p><div id="categories" class="grid"></div><button class="back" data-screen="home">← Wróć</button></section>
-  <section id="levels" class="screen" hidden><h1 id="topic"></h1><p class="sub">Wybierz poziom</p><div class="grid"><button class="orange" data-level="n">Klasy 1–3</button><button class="orange" data-level="s">Klasy 4–6</button><button class="orange" data-level="w">Klasy 7–8</button><button class="orange" data-level="d">Dorosły</button></div><button id="backFromLevels" class="back">← Wróć</button></section>
-  <section id="count" class="screen" hidden><h1>Ile pytań?</h1><div class="grid"><button class="orange" data-count="5">5 pytań</button><button class="orange" data-count="10">10 pytań</button><button class="orange" data-count="20">20 pytań</button><button class="orange" data-count="29">29 pytań</button></div><button class="back" data-screen="levels">← Zmień poziom</button></section>
-  <section id="quiz" class="screen" hidden><p id="progress" class="progress"></p><h2 id="question"></h2><div id="answers" class="answers"></div><p id="feedback" class="notice" aria-live="polite"></p><button id="next" class="orange" hidden>Następne pytanie</button></section>
-  <section id="result" class="screen" hidden><h1 id="resultTitle"></h1><p id="resultScore" class="score"></p><p id="resultBest" class="small"></p><button class="primary" data-screen="home">Menu główne</button><button id="again" class="back">Zagraj ponownie</button></section>
-</main>
+<!DOCTYPE html>
+<html lang="pl"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quiz</title>
+<style>
+body{font-family:sans-serif;background:#fff7ed;margin:0;padding:16px}
+.c{max-width:620px;margin:auto;background:#fff;padding:24px;border-radius:18px}
+h1{text-align:center}
+button{width:100%;padding:13px;margin:7px 0;border:2px solid #eee;background:#fafafa;border-radius:12px;font-size:16px;cursor:pointer;text-align:left}
+button.ok{background:#dcfce7}button.no{background:#fee2e2}
+.big{background:#f97316;color:#fff;border:0;text-align:center;font-weight:700}
+.adult{background:#111827;color:#fff;border:0;text-align:center;font-weight:700}
+.blue{background:#2563eb;color:#fff;border:0;text-align:center;font-weight:700}
+.green{background:#16a34a;color:#fff;border:0;text-align:center;font-weight:700}
+.screen{display:none}#login{display:block}
+#nextBtn{display:none;background:#f97316;color:#fff;border:0;text-align:center}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+input{width:100%;padding:13px;margin:7px 0;border:2px solid #eee;border-radius:12px;font-size:16px;box-sizing:border-box}
+#userBar{display:none;text-align:center;margin-bottom:10px}
+</style></head><body><div class="c">
+
+<div id="userBar"><b id="userName"></b>
+<button onclick="logout()" style="width:auto;padding:6px 12px">Wyloguj</button>
+<div id="bestScore"></div></div>
+
+<div id="login" class="screen"><h1>🔐 Logowanie</h1>
+<input id="loginName" placeholder="Nazwa użytkownika">
+<input id="loginPass" type="password" placeholder="Hasło">
+<button class="blue" onclick="doLogin()">Zaloguj się</button>
+<button class="green" onclick="doRegister()">Załóż konto</button>
+<button class="big" onclick="guest()">Graj jako gość</button>
+<p id="loginInfo" style="text-align:center"></p></div>
+
+<div id="home" class="screen"><h1>Quiz</h1>
+<button class="blue" onclick="show('school')">🏫 SZKOŁA</button>
+<button class="green" onclick="show('catScreen')">🐾 ZWIERZĘTA</button></div>
+
+<div id="school" class="screen"><h1>Szkoła</h1>
+<button class="blue" onclick="pickSubject('matma','➗ MATMA')">➗ MATMA</button>
+<button class="blue" onclick="pickSubject('polski','📚 POLSKI')">📚 POLSKI</button>
+<button class="blue" onclick="pickSubject('angielski','🇬🇧 ANGIELSKI')">🇬🇧 ANGIELSKI</button>
+<button class="blue" onclick="pickSubject('przyroda','🌿 PRZYRODA')">🌿 PRZYRODA</button>
+<button class="blue" onclick="pickSubject('biologia','🧬 BIOLOGIA')">🧬 BIOLOGIA</button>
+<button class="blue" onclick="pickSubject('geografia','🌍 GEOGRAFIA')">🌍 GEOGRAFIA</button>
+<button class="blue" onclick="pickSubject('historia','🏛️ HISTORIA')">🏛️ HISTORIA</button>
+<button class="blue" onclick="pickSubject('wos','⚖️ WOS')">⚖️ WOS</button>
+<button class="blue" onclick="pickSubject('fizyka','⚛️ FIZYKA')">⚛️ FIZYKA</button>
+<button class="blue" onclick="pickSubject('chemia','🧪 CHEMIA')">🧪 CHEMIA</button>
+<button class="blue" onclick="pickSubject('technika','🔨 TECHNIKA')">🔨 TECHNIKA</button>
+<button class="blue" onclick="pickSubject('plastyka','🎨 PLASTYKA')">🎨 PLASTYKA</button>
+<button class="blue" onclick="pickSubject('informatyka','💻 INFORMATYKA')">💻 INFORMATYKA</button>
+<button class="blue" onclick="pickSubject('muzyka','🎵 MUZYKA')">🎵 MUZYKA</button>
+<button class="blue" onclick="pickSubject('wf','⚽ WF')">⚽ WF</button>
+<button class="blue" onclick="pickSubject('religia','✝️ RELIGIA')">✝️ RELIGIA</button>
+<button onclick="show('home')">← Wróć</button></div>
+
+<div id="classScreen" class="screen"><h1 id="subjectTitle"></h1>
+<p style="text-align:center">Która klasa?</p><div class="grid">
+<button class="big" onclick="pickClass(1)">Klasa 1</button><button class="big" onclick="pickClass(2)">Klasa 2</button>
+<button class="big" onclick="pickClass(3)">Klasa 3</button><button class="big" onclick="pickClass(4)">Klasa 4</button>
+<button class="big" onclick="pickClass(5)">Klasa 5</button><button class="big" onclick="pickClass(6)">Klasa 6</button>
+<button class="big" onclick="pickClass(7)">Klasa 7</button><button class="big" onclick="pickClass(8)">Klasa 8</button>
+</div><button class="adult" onclick="pickClass(9)">🧑 DOROSŁY</button>
+<button onclick="show('school')">← Zmień przedmiot</button></div>
+
+<div id="catScreen" class="screen"><h1>Zwierzęta</h1>
+<button class="green" onclick="pickCat('Ssaki')">🐾 SSAKI</button>
+<button class="green" onclick="pickCat('Ptaki')">🐦 PTAKI</button>
+<button class="green" onclick="pickCat('Gady')">🦎 GADY</button>
+<button class="green" onclick="pickCat('Plazy')">🐸 PŁAZY</button>
+<button class="green" onclick="pickCat('Ryby')">🐠 RYBY</button>
+<button class="green" onclick="pickCat('Owady')">🦋 OWADY</button>
+<button onclick="show('home')">← Wróć</button></div>
+
+<div id="animalScreen" class="screen"><h1 id="catTitle"></h1><div id="animals"></div>
+<button onclick="show('catScreen')">← Zmień kategorię</button></div>
+
+<div id="countScreen" class="screen"><h1 id="countTitle"></h1>
+<button class="big" onclick="start(5)">5 pytań</button>
+<button class="big" onclick="start(10)">10 pytań</button>
+<button class="big" onclick="start(29)">29 pytań</button>
+<button class="big" onclick="start(50)">50 pytań</button>
+<button class="big" onclick="start(100)">100 pytań</button>
+<button onclick="backCount()">← Wróć</button></div>
+
+<div id="quiz" class="screen"><p id="p"></p><h2 id="q"></h2><div id="o"></div><p id="f"></p>
+<button id="nextBtn" onclick="next()">Następne</button></div>
+
+<div id="result" class="screen"><h2 id="t"></h2><p id="s"></p><p id="best"></p>
+<button class="blue" onclick="show('home')">Menu główne</button></div>
+</div>
+
 <script>
-'use strict';
-const subjects={
-  'Matematyka':{n:[['3 + 4 = ?','6','7','8','9',1,'3 + 4 = 7.'],['Ile to 10 - 6?','3','4','5','6',1,'10 - 6 = 4.'],['Ile boków ma trójkąt?','2','3','4','5',1,'Trójkąt ma 3 boki.']],s:[['Ile wynosi 8 × 7?','54','56','64','48',1,'8 × 7 = 56.'],['Ile to 100 ÷ 4?','20','25','40','50',1,'100 ÷ 4 = 25.'],['Pole prostokąta 5 × 3?','8','15','16','30',1,'Pole to 5 × 3 = 15.']],w:[['Ile wynosi √144?','10','11','12','14',2,'√144 = 12.'],['Rozwiąż: 3x = 21','6','7','8','9',1,'x = 7.'],['25% z 80 to:','10','15','20','25',2,'Jedna czwarta z 80 to 20.']],d:[['Ile wynosi 15% z 200?','20','25','30','35',2,'15% z 200 = 30.'],['log₂(32) = ?','4','5','6','8',1,'2⁵ = 32, więc log₂(32) = 5.'],['Pole koła o promieniu r?','πr','2πr','πr²','2πr²',2,'Pole koła wynosi πr².']]},
-  'Język polski':{n:[['Ile liter ma wyraz KOT?','2','3','4','5',1,'KOT składa się z trzech liter.'],['Rzeczownik to:','biega','kot','szybko','ładny',1,'„Kot” jest rzeczownikiem.'],['Ile sylab ma MA-MA?','1','2','3','4',1,'MA-MA ma dwie sylaby.']],s:[['Autorem „Pana Tadeusza” jest:','Henryk Sienkiewicz','Adam Mickiewicz','Bolesław Prus','Julian Tuwim',1,'„Pan Tadeusz” to dzieło Adama Mickiewicza.'],['Czasownik oznacza:','rzecz','czynność lub stan','cechę','liczbę',1,'Czasownik nazywa czynność lub stan.'],['Przeciwieństwo słowa „wysoki”:','wielki','niski','szybki','ładny',1,'Przeciwieństwem jest „niski”.']],w:[['Epoka Adama Mickiewicza:','Barok','Romantyzm','Renesans','Pozytywizm',1,'Mickiewicz tworzył w epoce romantyzmu.'],['Metafora to:','rym','przenośnia','dialog','opis',1,'Metafora jest przenośnią.'],['Autorem „Lalki” jest:','Bolesław Prus','Stefan Żeromski','Adam Mickiewicz','Jan Kochanowski',0,'„Lalkę” napisał Bolesław Prus.']],d:[['Sonet ma zwykle ile wersów?','8','12','14','16',2,'Klasyczny sonet ma 14 wersów.'],['Autorem „Trenów” jest:','Adam Mickiewicz','Jan Kochanowski','Juliusz Słowacki','Cyprian Norwid',1,'„Treny” napisał Jan Kochanowski.'],['Anafora to powtórzenie na:','końcu utworu','początku kolejnych wersów','końcu zdania','początku rozdziału',1,'Anafora powtarza wyraz lub zwrot na początku kolejnych wersów.']]},
-  'Język angielski':{n:[['„Cat” po polsku to:','pies','kot','ptak','ryba',1,'Cat znaczy kot.'],['„Red” po polsku to:','niebieski','czerwony','zielony','żółty',1,'Red znaczy czerwony.'],['„Hello” znaczy:','do widzenia','cześć','dziękuję','proszę',1,'Hello to cześć lub dzień dobry.']],s:[['I ___ a student.','is','am','are','be',1,'Poprawnie: I am a student.'],['Czas przeszły od „go” to:','goed','went','gone','goes',1,'Czas przeszły od go to went.'],['„Yesterday” znaczy:','jutro','wczoraj','dzisiaj','zawsze',1,'Yesterday znaczy wczoraj.']],w:[['If it rains, I ___ at home.','stay','will stay','stayed','stays',1,'W pierwszym trybie warunkowym używamy will.'],['The house ___ in 1900.','built','was built','builds','building',1,'To strona bierna: was built.'],['„Although” znaczy:','ponieważ','chociaż','więc','jeśli',1,'Although znaczy chociaż.']],d:[['Hardly ___ he arrived when it started raining.','had','has','have','did',0,'Po hardly na początku zdania występuje inwersja: had he arrived.'],['„Ubiquitous” znaczy:','rzadki','wszechobecny','drogi','cichy',1,'Ubiquitous znaczy wszechobecny.'],['By tomorrow I ___ finished.','will have','finish','finished','am',0,'Future perfect: will have finished.']]},
-  'Przyroda i nauka':{n:[['Roślina do wzrostu potrzebuje między innymi:','światła i wody','ciemności i lodu','samego piasku','dymu',0,'Rośliny potrzebują światła i wody.'],['Pająk ma zwykle:','6 nóg','8 nóg','10 nóg','12 nóg',1,'Pająki mają osiem nóg.'],['Woda zamarza w przybliżeniu w:','0°C','10°C','50°C','100°C',0,'Woda zamarza w temperaturze 0°C.']],s:[['Największa planeta Układu Słonecznego:','Ziemia','Mars','Jowisz','Wenus',2,'Największą planetą jest Jowisz.'],['Fotosynteza uwalnia do atmosfery:','tlen','azot','dwutlenek węgla','hel',0,'W wyniku fotosyntezy powstaje tlen.'],['Najdłuższa rzeka w Polsce to:','Odra','Warta','Wisła','Bug',2,'Najdłuższą rzeką Polski jest Wisła.']],w:[['Symbol chemiczny tlenu to:','T','O','Ox','H',1,'Symbol tlenu to O.'],['Wzór H₂O oznacza:','sól','wodę','tlen','wodór',1,'H₂O to wzór wody.'],['Jednostka siły w układzie SI:','wat','niuton','wolt','amper',1,'Jednostką siły jest niuton.']],d:[['Najbliższa gwiazda poza Słońcem:','Syriusz','Proxima Centauri','Wega','Gwiazda Polarna',1,'Najbliższą znaną gwiazdą poza Słońcem jest Proxima Centauri.'],['Warstwa ozonowa znajduje się głównie w:','troposferze','stratosferze','mezosferze','egzosferze',1,'Warstwa ozonowa znajduje się w stratosferze.'],['Najgłębsze jezioro świata:','Wiktorii','Bajkał','Kaspijskie','Tanganika',1,'Najgłębszym jeziorem jest Bajkał.']]}
+const store=(()=>{
+  try{
+    localStorage.setItem("__test","1");
+    localStorage.removeItem("__test");
+    return localStorage;
+  }catch(e){
+    let m={};
+    return{
+      getItem:k=>m[k]||null,
+      setItem:(k,v)=>{m[k]=String(v)},
+      removeItem:k=>{delete m[k]}
+    };
+  }
+})();
+
+const SCHOOL={
+polski:{n:[["Ile liter ma KOT?","2","3","4","5",1,"3."],["Rzeczownik:","biega","kot","szybko","ładny",1,"Kot."],["Sylaby MA-MA:","1","2","3","4",1,"2."],["Przeciwieństwo duży:","wielki","mały","szybki","ładny",1,"Mały."],["Wielka litera na początku:","zdania","słowa","nigdy","liczb",0,"Zdania."]],s:[["'Pan Tadeusz':","Sienkiewicz","Mickiewicz","Prus","Tuwim",1,"Mickiewicz."],["Czasownik oznacza:","rzecz","czynność","cechę","liczbę",1,"Czynność."],["Synonim ładny:","brzydki","piękny","szybki","duży",1,"Piękny."],["'Kot śpi' podmiot:","śpi","kot","zdanie","brak",1,"Kot."],["Rodzaj męski:","ta książka","ten stół","to okno","ta ławka",1,"Ten stół."]],w:[["Epoka Mickiewicza:","Barok","Romantyzm","Renesans","Pozytywizm",1,"Romantyzm."],["Metafora:","porównanie jak","przenośnia","rym","dialog",1,"Przenośnia."],["Autor 'Lalki':","Prus","Żeromski","Mickiewicz","Kochanowski",0,"Prus."],["'Quo vadis':","Prus","Sienkiewicz","Reymont","Orzeszkowa",1,"Sienkiewicz."],["Imiesłów:","biegnąc","bieg","szybki","on",0,"Biegnąc."]],d:[["'Ferdydurke':","Gombrowicz","Schulz","Witkacy","Miłosz",0,"Gombrowicz."],["Nobel 1980:","Szymborska","Miłosz","Reymont","Sienkiewicz",1,"Miłosz."],["Sonet ma wersów:","8","12","14","16",2,"14."],["'Treny':","Mickiewicz","Kochanowski","Słowacki","Norwid",1,"Kochanowski."],["Anafora to powtórzenie na:","końcu","początku wersów","samogłosek","spółgłosek",1,"Początku."]]},
+angielski:{n:[["Cat to:","pies","kot","ptak","ryba",1,"Kot."],["Red to:","niebieski","czerwony","zielony","żółty",1,"Czerwony."],["Hello:","pa","cześć","dziękuję","przepraszam",1,"Cześć."],["Book:","długopis","książka","zeszyt","stół",1,"Książka."],["One, two...","four","three","five","ten",1,"Three."]],s:[["I ___ a student.","is","am","are","be",1,"I am."],["Past of go:","goed","went","gone","goes",1,"Went."],["Yesterday:","jutro","wczoraj","dzisiaj","zawsze",1,"Wczoraj."],["She ___ every day.","go","goes","going","gone",1,"Goes."],["Bigger than:","mniejszy","większy niż","równy","największy",1,"Większy."]],w:[["If it rains, I ___ home.","stay","will stay","stayed","stays",1,"Will stay."],["The house ___ in 1900.","built","was built","builds","building",1,"Was built."],["Although:","ponieważ","chociaż","więc","jeśli",1,"Chociaż."],["Since 2020:","for","since","from","at",1,"Since."],["He asked where I ___.","live","lived","lives","living",1,"Lived."]],d:[["Hardly ___ he arrived...","had","has","have","did have",0,"Hardly had."],["Put off:","odłożyć","założyć","zgasić","wyłączyć",0,"Odłożyć."],["Neither ___ ready.","are","is","were","be",1,"Is."],["Ubiquitous:","rzadki","wszechobecny","drogi","cichy",1,"Wszechobecny."],["By tomorrow I ___ finished.","will have","finish","finished","am",0,"Will have."]]},
+przyroda:{n:[["Roślina potrzebuje:","słońce i wodę","ciemność","lód","piasek",0,"Słońce i wodę."],["Pająk nóg:","6","8","4","10",1,"8."],["Woda zamarza:","0°C","10°C","50°C","100°C",0,"0°C."],["Zimą śpi:","niedźwiedź","kot","pies","kura",0,"Niedźwiedź."],["Słońce to:","planeta","gwiazda","księżyc","chmura",1,"Gwiazda."]],s:[["Największa planeta:","Ziemia","Mars","Jowisz","Wenus",2,"Jowisz."],["Fotosynteza daje:","tlen","azot","dym","lód",0,"Tlen."],["Najdłuższa rzeka Polski:","Odra","Warta","Wisła","Bug",2,"Wisła."],["Stolica Polski:","Kraków","Warszawa","Gdańsk","Poznań",1,"Warszawa."],["Oddychamy:","sercem","płucami","żołądkiem","wątrobą",1,"Płuca."]],w:[["Symbol tlenu:","T","O","Ox","H",1,"O."],["H2O:","sól","woda","tlen","wodór",1,"Woda."],["Jednostka siły:","wat","newton","volt","amper",1,"Newton."],["DNA w:","jądrze","skórze","kościach","włosach",0,"Jądro."],["Światło:","300 km/s","300 000 km/s","30","3",1,"300 tys."]],d:[["Najbliższa gwiazda poza Słońcem:","Syriusz","Proxima Centauri","Wega","Polarna",1,"Proxima."],["Ozon w:","troposferze","stratosferze","mezosferze","egzosferze",1,"Stratosfera."],["Najgłębsze jezioro:","Wiktorii","Bajkał","Kaspijskie","Tanganika",1,"Bajkał."],["Efekt cieplarniany:","tlen","CO2","azot","argon",1,"CO2."],["Kwaśny deszcz pH:","powyżej 7","poniżej 5,6","14","7",1,"Poniżej 5,6."]]},
+biologia:{n:[["Serce pompuje:","powietrze","krew","wodę","jedzenie",1,"Krew."],["Owad nóg:","4","6","8","10",1,"6."],["Ptaki mają:","futro","pióra","łuski","skrzela",1,"Pióra."],["Oddychamy:","tlenem","dymem","azotem","wodorem",0,"Tlenem."],["Rośliny robią pokarm z:","słońca","kamieni","mięsa","lodu",0,"Słońca."]],s:[["Chloroplasty ma komórka:","zwierzęca","roślinna","bakterii","grzyba",1,"Roślinna."],["Fotosynteza w:","korzeniu","liściach","kwiatach","owocach",1,"Liściach."],["Bakterie:","wielokomórkowe","jednokomórkowe","rośliny","grzyby",1,"Jednokomórkowe."],["Grzyby:","fotosynteza","cudzożywnie","polowanie","światło",1,"Cudzożywnie."],["Pokarm zaczyna się w:","żołądku","jamie ustnej","jelicie","wątrobie",1,"Jama ustna."]],w:[["Mitochondrium:","ATP","białka","DNA","tlen",0,"ATP."],["Gen to odcinek:","białka","DNA","RNA","tłuszczu",1,"DNA."],["Uniwersalny dawca:","AB+","0-","A+","B-",1,"0-."],["Insulinę robi:","wątroba","trzustka","serce","płuca",1,"Trzustka."],["Ewolucja:","Mendel","Darwin","Pasteur","Linneusz",1,"Darwin."]],d:[["Kod genetyczny:","dwójkowy","trójkowy","czwórkowy","jedynkowy",1,"Trójkowy."],["Synteza białek:","rybosom","lizosom","jąderko","błona",0,"Rybosom."],["Hormon stresu:","insulina","kortyzol","tyroksyna","melatonina",1,"Kortyzol."],["Crossing-over w:","mitozie","mejozie","replikacji","translacji",1,"Mejozie."],["Grupa AB ma antygeny:","brak","A i B","A","B",1,"A i B."]]},
+geografia:{n:[["Stolica Polski:","Kraków","Warszawa","Gdańsk","Łódź",1,"Warszawa."],["Morze przy Polsce:","Czarne","Bałtyckie","Czerwone","Śródziemne",1,"Bałtyk."],["Najwyższe góry Polski:","Bieszczady","Tatry","Sudety","Beskidy",1,"Tatry."],["U góry mapy:","południe","północ","zachód","wschód",1,"Północ."],["Rzeka przez Warszawę:","Odra","Wisła","Warta","Bug",1,"Wisła."]],s:[["Stolica Francji:","Londyn","Paryż","Berlin","Rzym",1,"Paryż."],["Największy ocean:","Atlantycki","Spokojny","Indyjski","Arktyczny",1,"Spokojny."],["Sahara:","las","pustynia","góry","jezioro",1,"Pustynia."],["Najwyższy szczyt:","K2","Everest","Mont Blanc","Rysy",1,"Everest."],["Egipt w:","Azji","Afryce","Europie","Ameryce",1,"Afryka."]],w:[["Stolica Australii:","Sydney","Canberra","Melbourne","Perth",1,"Canberra."],["Równik:","90°","0°","45°","180°",1,"0°."],["Komisja Europejska:","Paryż","Bruksela","Berlin","Warszawa",1,"Bruksela."],["Najdłuższe rzeki:","Nil/Amazonka","Wisła","Dunaj","Missisipi",0,"Nil/Amazonka."],["Lato śródziemnomorskie:","zimne","gorące suche","deszczowe","mroźne",1,"Gorące suche."]],d:[["Stolica Kazachstanu:","Ałmaty","Astana","Biszkek","Taszkent",1,"Astana."],["Największe państwo:","Kanada","Chiny","Rosja","USA",2,"Rosja."],["Cieśnina w Stambule:","Bosfor","Gibraltar","Sueski","Panamski",0,"Bosfor."],["Najsuchsze miejsce:","Sahara","Atakama","Gobi","Kalahari",1,"Atakama."],["Bagdad nad:","Eufratem","Tygrysem"," Nilem","Jordanem",1,"Tygrys."]]},
+historia:{n:[["Pierwsza stolica:","Warszawa","Gniezno","Kraków","Gdańsk",1,"Gniezno."],["Chrzest Polski:","966","1000","1410","1918",0,"966."],["Godło:","lew","orzeł biały","niedźwiedź","wilk",1,"Orzeł."],["Flaga:","czerwono-biała","biało-czerwona","niebieska","zielona",1,"Biało-czerwona."],["Kazimierz Wielki budował:","zamki","statki","samoloty","koleje",0,"Zamki."]],s:[["Grunwald:","966","1410","1683","1939",1,"1410."],["Amerykę odkrył:","Kolumb","Magellan","Kopernik","Vasco",0,"Kolumb."],["II wojna od:","1914","1939","1945","1989",1,"1939."],["Powstanie Warszawskie:","1944","1939","1918","1980",0,"1944."],["Ziemia krąży wokół:","Ziemi","Słońca","Księżyca","Marsa",1,"Słońca."]],w:[["Konstytucja 3 Maja:","1791","1918","966","1410",0,"1791."],["I wojna:","1914-1918","1939-1945","1800-1810","1700-1710",0,"1914-1918."],["Mur berliński:","1945","1989","2004","1969",1,"1989."],["Polska w UE:","1989","1999","2004","2010",2,"2004."],["Pierwszy w kosmosie:","Armstrong","Gagarin","Hermaszewski","Aldrin",1,"Gagarin."]],d:[["Wiedeń:","1410","1526","1683","1794",2,"1683."],["Ostatni rozbiór:","1772","1793","1795","1815",2,"1795."],["Traktat wersalski:","1918","1919","1921","1939",1,"1919."],["Powstanie styczniowe:","1830","1848","1863","1905",2,"1863."],["Upadek Rzymu zachodniego:","395","476","800","1453",1,"476."]]},
+wos:{n:[["STOP znaczy:","jedź","zatrzymaj się","skręć","parkuj",1,"Zatrzymaj się."],["Głosować od:","16","18","21","25",1,"18."],["Stolica Polski:","Kraków","Warszawa","Gdańsk","Poznań",1,"Warszawa."],["Prawa dziecka:","konwencja","przepis","mapa","kalendarz",0,"Konwencja."],["Wychowawca pomaga:","uczniom","posłom","sędziom","prezydentowi",0,"Uczniom."]],s:[["Prezydent kadencja:","4","5","6","7",1,"5 lat."],["Sejm posłów:","100","460","560","300",1,"460."],["Senat:","50","100","460","200",1,"100."],["Konstytucja:","ustawa zasadnicza","gazeta","umowa","regulamin",0,"Najważniejsze prawo."],["Gminą kieruje:","prezydent kraju","wójt/burmistrz","sędzia","poseł",1,"Wójt."]],w:[["Władza ustawodawcza:","rząd","parlament","sądy","prezydent",1,"Parlament."],["Kadencja Sejmu:","4 lata","5","6","3",0,"4 lata."],["Referendum:","posłowie","obywatele","sędziowie","rząd",1,"Obywatele."],["Polska republika:","monarchia","parlamentarna","dyktatura","teokracja",1,"Parlamentarna."],["Trybunał Konstytucyjny sprawdza zgodność z:","regulaminem","Konstytucją","gazetą","umową",1,"Konstytucją."]],d:[["Weto odrzuca Sejm większością:","zwykłą","3/5","2/3","bezwzględną",1,"3/5."],["RPO kadencja:","4 lata","5 lat","6 lat","bezterminowa",1,"5 lat."],["Inicjatywa obywatelska podpisów:","10 tys.","50 tys.","100 tys.","500 tys.",2,"100 tys."],["I Prezes SN kadencja:","4 lata","5 lat","6 lat","10 lat",2,"6 lat."],["Stan wyjątkowy na wniosek:","Sejmu","Rady Ministrów","Senatu","Sądu",1,"Rady Ministrów."]]},
+fizyka:{n:[["Świeci i grzeje:","księżyc","słońce","chmura","lód",1,"Słońce."],["Magnes przyciąga:","drewno","żelazo","papier","plastik",1,"Żelazo."],["Woda wrze:","0°C","50°C","100°C","200°C",2,"100°C."],["W próżni spadają:","kamień szybciej","piórko szybciej","tak samo","nie spadają",2,"Tak samo."],["Światło to:","dźwięk","fala","woda","powietrze",1,"Fala."]],s:[["Jednostka długości SI:","cm","metr","cal","mila",1,"Metr."],["Prędkość = droga /","masa","czas","siła","energia",1,"Czas."],["Grawitacja ok.:","1","10 m/s²","100","0",1,"10."],["Dźwięk nie idzie przez:","wodę","powietrze","próżnię","metal",2,"Próżnię."],["Energia jednostka:","wat","dżul","volt","newton",1,"Dżul."]],w:[["Prawo Ohma:","U=I·R","P=m·g","E=m·c","F=a/m",0,"U=I·R."],["Moc jednostka:","dżul","wat","amper","om",1,"Wat."],["Częstotliwość:","herce","volty","metry","sekundy",0,"Hz."],["Energia kinetyczna:","mgh","mv²/2","F·s","m·c",1,"mv²/2."],["Prąd stały:","DC","AC","Hz","LED",0,"DC."]],d:[["E=mc²:","Newton","Einstein","Bohr","Maxwell",1,"Einstein."],["Indukcja magnetyczna:","tesla","weber","henr","farad",0,"Tesla."],["Stała Plancka:","grawitacja","kwanty","prąd","ciśnienie",1,"Kwanty."],["Doppler zmienia:","masę","częstotliwość","ładunek","temperaturę",1,"Częstotliwość."],["Nieoznaczoność:","Heisenberg","Pauli","Schrödinger","Dirac",0,"Heisenberg."]]},
+chemia:{n:[["Woda:","H2O","CO2","O2","NaCl",0,"H2O."],["Sól:","H2O","NaCl","CO2","HCl",1,"NaCl."],["Oddychanie potrzebuje:","azotu","tlenu","dymu","helu",1,"Tlenu."],["Lód stan:","gazowy","stały","ciekły","plazmy",1,"Stały."],["Ogień potrzebuje:","tlenu","lodu","piasku","ciemności",0,"Tlenu."]],s:[["Symbol wodoru:","W","H","O","He",1,"H."],["Symbol sodu:","S","Na","So","N",1,"Na."],["pH 7:","kwas","obojętny","zasada","sól",1,"Obojętny."],["CO2:","tlen","dwutlenek węgla","wodór","azot",1,"CO2."],["Atom: jądro i:","elektrony","komórki","woda","jony",0,"Elektrony."]],w:[["Liczba atomowa:","neutrony","protony","elektrony","masa",1,"Protony."],["Kwas solny:","H2SO4","HCl","HNO3","NaOH",1,"HCl."],["NaOH:","kwas","wodorotlenek sodu","sól","tlenek",1,"Zasada."],["Mol:","6,02×10²³","100","1000","12",0,"Avogadro."],["Spalanie metanu daje CO2 i:","H2","H2O","O2","NaCl",1,"Wodę."]],d:[["Tlen w H2O2 stopień:","-2","-1","0","+1",1,"-1."],["Metan hybrydyzacja:","sp","sp2","sp3","sp3d",2,"sp3."],["K zależy od:","ciśnienia","temperatury","katalizatora","mieszania",1,"Temperatury."],["Najsilniejszy kwas:","octowy","węglowy","siarkowy(VI)","cytrynowy",2,"H2SO4."],["[Cu(NH3)4]2+ liczba koordynacyjna:","2","4","6","8",1,"4."]]},
+technika:{n:[["Wycinanie papieru:","młotek","nożyczki","śrubokręt","igła",1,"Nożyczki."],["Wbijanie gwoździa:","piła","młotek","klej","linijka",1,"Młotek."],["STOP kształt:","koło","ośmiokąt","trójkąt","kwadrat",1,"Ośmiokąt."],["Czerwone światło:","idziemy","stoimy","biegniemy","skaczemy",1,"Stoimy."],["Drewno tniemy:","nożyczkami","piłą","łyżką","pędzlem",1,"Piłą."]],s:[["Śrubę wkręca:","młotek","śrubokręt","piła","szczypce",1,"Śrubokręt."],["Przewodzi prąd:","drewno","miedź","guma","szkło",1,"Miedź."],["Rysunek techniczny ma:","wymiary","kolory","rym","nutę",0,"Wymiary."],["Zakaz kolor:","niebieski","czerwony","zielony","żółty",1,"Czerwony."],["Kąt mierzy:","linijka","kątomierz","cyrkiel","poziomica",1,"Kątomierz."]],w:[["Skala 1:2:","2x większy","2x mniejszy","taki sam","10x mniejszy",1,"Mniejszy."],["Przekładnia zmienia:","kolor","prędkość/siłę","masę","temperaturę",1,"Prędkość."],["Bezpiecznik chroni przed:","wodą","zwarciem","hałasem","światłem",1,"Zwarciem."],["Kompozyt:","włókno węglowe","papier","woda","piasek",0,"Włókno."],["Rzut prostokątny:","1 strona","kilka stron","wnętrze","góra",1,"Kilka stron."]],d:[["H7/g6 to:","gwint","pasowanie","spawanie","malowanie",1,"Pasowanie."],["Moment obrotowy:","N","Nm","W","Pa",1,"Nm."],["Druk FDM topi:","metal","filament","żywicę","papier",1,"Filament."],["Linia punktowa:","krawędź","oś symetrii","przekrój","wymiar",1,"Oś."],["Stal nierdzewna chrom min.:","1%","10,5%","30%","50%",1,"10,5%."]]},
+plastyka:{n:[["Kolory podstawowe:","czerwony, niebieski, żółty","różowy, szary","czarny, biały","zielony, fiolet",0,"Podstawowe."],["Czerwony+żółty:","zielony","pomarańczowy","fiolet","brąz",1,"Pomarańczowy."],["Malujemy:","łyżką","pędzlem","młotkiem","nożyczkami",1,"Pędzel."],["Koło rysuje:","linijka","cyrkiel","kątomierz","gumka",1,"Cyrkiel."],["Portret:","krajobraz","osoba","martwa natura","budynek",1,"Osoba."]],s:[["Perspektywa:","głębia","hałas","ruch","zapach",0,"Głębia."],["Barwy ciepłe:","niebieski","czerwony, pomarańczowy","szary","granat",1,"Ciepłe."],["Mona Lisa:","Picasso","Leonardo","Van Gogh","Monet",1,"Leonardo."],["Grafika:","rzeźba","odbitka","taniec","budowla",1,"Odbitka."],["Kontrast:","podobne","przeciwne","te same","brak",1,"Przeciwne."]],w:[["Impresjonizm:","światło i chwila","królowie","ikony","plakaty",0,"Światło."],["Van Gogh:","Słoneczniki","Mona Lisa","Guernica","Dama z gronostajem",0,"Słoneczniki."],["Kubizm:","Picasso","Rembrandt","Matejko","Giotto",0,"Picasso."],["Fresk na:","papierze","mokrym tynku","szkle","tkaninie",1,"Tynku."],["Symetria:","chaos","równowaga stron","ukośna","bez środka",1,"Równowaga."]],d:[["Guernica o wojnie w:","Polsce","Hiszpanii","Francji","Anglii",1,"Hiszpanii."],["Chiaroscuro:","perspektywa","światłocień","kolor","faktura",1,"Światłocień."],["Bauhaus:","Paryż","Weimar","Rzym","Londyn",1,"Weimar."],["Matejko:","Bitwa pod Grunwaldem","Słoneczniki","Krzyk","Wenus",0,"Grunwald."],["Ready-made:","Duchamp","Monet","Rubens","Giotto",0,"Duchamp."]]},
+informatyka:{n:[["Pisanie:","mysz","klawiatura","monitor","drukarka",1,"Klawiatura."],["Obraz pokazuje:","monitor","klawiatura","mysz","kabel",0,"Monitor."],["Klikamy:","monitorem","myszą","drukarką","głośnikiem",1,"Myszą."],["Zdjęcie plik:",".jpg",".exe",".mp3",".txt",0,".jpg."],["Hasło:","1234","długie i tajne","imię","puste",1,"Długie."]],s:[["Ctrl+C:","wklej","kopiuj","wytnij","zapisz",1,"Kopiuj."],["Ctrl+V:","kopiuj","wklej","cofnij","drukuj",1,"Wklej."],["Tekst program:","Paint","Writer/Word","Kalkulator","Przeglądarka",1,"Writer."],["Adres strony:","URL","USB","CPU","RAM",0,"URL."],["RAM:","trwała","operacyjna","papierowa","dyskowa",1,"Operacyjna."]],w:[["HTML do:","stron WWW","3D","muzyki","baz",0,"WWW."],["Zmienna:","przechowuje wartość","usuwa plik","drukuje","Wi-Fi",0,"Wartość."],["Pętla:","powtarzanie","kasowanie","malowanie","logowanie",0,"Powtarzanie."],["1 bajt:","8 bitów","10","100","1",0,"8 bitów."],["print() w Pythonie:","usuwa","wyświetla","liczy","zamyka",1,"Wyświetla."]],d:[["Wyszukiwanie binarne:","O(n)","O(log n)","O(n²)","O(1)",1,"O(log n)."],["HTTPS port:","80","443","21","25",1,"443."],["SQL SELECT:","usuwanie","pobieranie","tworzenie","hasło",1,"Pobieranie."],["Rekurencja wymaga:","for","warunku bazowego","tablicy","klasy",1,"Warunku."],["Git commit:","wysyła","zapisuje lokalnie","usuwa","łączy",1,"Lokalnie."]]},
+muzyka:{n:[["Gama C-dur kończy:","re","do","sol","fa",1,"Do."],["Klawisze:","gitara","pianino","bęben","trąbka",1,"Pianino."],["Głośno:","piano","forte","lento","pauza",1,"Forte."],["Gitara strun:","4","5","6","12",2,"6."],["Ćwierćnuta:","1 miara","2","4","pół",0,"1."]],s:[["Chopin:","skrzypce","fortepian","gitara","flet",1,"Fortepian."],["Słowa hymnu:","Chopin","Wybicki","Moniuszko","Bach",1,"Wybicki."],["Skrzypce strun:","4","6","3","5",0,"4."],["Szybkie tempo:","adagio","allegro","largo","grave",1,"Allegro."],["# to:","bemol","krzyżyk","kasownik","pauza",1,"Krzyżyk."]],w:[["Barok:","Bach","Chopin","Debussy","Strawiński",0,"Bach."],["Sonata części:","1","3-4","10","2",1,"3-4."],["Oktawa:","8 dźwięków","5","3","12",0,"8."],["Moniuszko:","Halka","Carmen","Aida","Traviata",0,"Halka."],["Bez znaków:","G-dur","C-dur","F-dur","D-dur",1,"C-dur."]],d:[["Fuga:","Bach","Chopin","Verdi","Debussy",0,"Bach."],["Tryton:","kwarta czysta","kwinta czysta","zwiększona kwarta","oktawa",2,"Zwiększona kwarta."],["IX Symfonia finał:","marsz","Oda do radości","fuga","menuet",1,"Oda."],["3 krzyżyki:","D-dur","A-dur","E-dur","G-dur",1,"A-dur."],["Polifonia:","jeden głos","wiele głosów","akordy","bęben",1,"Wiele głosów."]]},
+wf:{n:[["Przed WF:","rozgrzewkę","drzemkę","obiad","sprawdzian",0,"Rozgrzewkę."],["Piłka nożna graczy:","5","11","7","9",1,"11."],["Koszykówka rzut do:","bramki","kosza","siatki","dołka",1,"Kosza."],["100 m to:","maraton","sprint","pływanie","skok",1,"Sprint."],["Na WF:","strój sportowy","garnitur","piżamę","płaszcz",0,"Strój."]],s:[["Siatkówka graczy:","5","6","11","7",1,"6."],["Ręczna graczy:","5","7","11","6",1,"7."],["Skok w dal w:","sekundach","metrach","kg","stopniach",1,"Metrach."],["Rozgrzewka chroni przed:","kontuzją","deszczem","hałasem","głodem",0,"Kontuzją."],["Olimpiada co:","2 lata","4 lata","5 lat","10 lat",1,"4 lata."]],w:[["Maraton:","10 km","21 km","42 km","100 km",2,"42 km."],["Tętno spoczynkowe:","30","60-80","120","180",1,"60-80."],["BMI z masy i:","wieku","wzrostu","tętna","ciśnienia",1,"Wzrostu."],["Biceps to:","dwugłowy ramienia","trójgłowy","łydka","brzuch",0,"Dwugłowy."],["Fair play:","wygrać za wszelką cenę","uczciwa gra","faulować","kłócić się",1,"Uczciwa."]],d:[["VO2max:","maksymalny pobór tlenu","tętno max","ciśnienie","moc skoku",0,"Pobór tlenu."],["Włókna wolne typ:","IIx","I","IIa","III",1,"Typ I."],["Rzut za 3 FIBA:","6,25 m","6,75 m","7,24 m","5,80 m",1,"6,75 m."],["Kreatyna głównie w:","kości","mięśniach","skórze","krwi",1,"Mięśniach."],["Próg mleczanowy poprawia trening:","siłowy tylko","wytrzymałościowy","snu","rozciągania",1,"Wytrzymałościowy."]]},
+religia:{n:[["Jezus urodził się w:","Nazarecie","Betlejem","Jerozolimie","Rzymie",1,"Betlejem."],["Mama Jezusa:","Maria","Marta","Anna","Elżbieta",0,"Maria."],["Boże Narodzenie:","25 grudnia","1 stycznia","Wielkanoc","1 listopada",0,"25 grudnia."],["'Ojcze nasz' nauczył:","Mojżesz","Jezus","Piotr","Paweł",1,"Jezus."],["Księga chrześcijan:","Biblia","Koran","Atlas","Słownik",0,"Biblia."]],s:[["Przykazań:","5","10","12","7",1,"10."],["Apostołów:","10","12","7","40",1,"12."],["Wielkanoc:","narodzenie","zmartwychwstanie","zesłanie Ducha","chrzest Polski",1,"Zmartwychwstanie."],["Pierwszy papież:","Paweł","Piotr","Jan","Andrzej",1,"Piotr."],["Sakramentów:","5","7","10","3",1,"7."]],w:[["Ewangelie: Mateusz, Marek, Łukasz i:","Paweł","Jan","Piotr","Juda",1,"Jan."],["Sobór Watykański II:","1800","1962-1965","2000-2005","1500",1,"1962-1965."],["Jan Paweł II z:","Włoch","Polski","Niemiec","Francji",1,"Polski."],["Adwent przed:","Wielkanocą","Bożym Narodzeniem","Zielonymi Świątkami","Wakacjami",1,"Bożym Narodzeniem."],["Miłosierny:","król","Samarytanin","rybak","pasterz",1,"Samarytanin."]],d:[["Nieomylność papieża sobór:","Trydencki","Watykański I","Nicejski","Laterański",1,"Watykański I."],["Wyjście z Egiptu księga:","Rodzaju","Wyjścia","Kapłańska","Liczb",1,"Wyjścia."],["Arianizm potępiono:","Nicea 325","Efez 431","Chalcedon 451","Trydent",0,"Nicea."],["'Wyznania':","Augustyn","Tomasz","Anzelm","Bernard",0,"Augustyn."],["'Suma teologiczna':","Augustyn","Tomasz z Akwinu","Anzelm","Bernard",1,"Tomasz."]]}
 };
-const animals={
-  'Ssaki':[['Ile godzin dziennie śpi kot?','4–5','8','12–16','20',2,'Koty często śpią 12–16 godzin na dobę.'],['Najsilniejszy zmysł psa to:','wzrok','słuch','węch','smak',2,'Psy mają wyjątkowo czuły węch.'],['Delfin jest:','rybą','ssakiem','ptakiem','gadem',1,'Delfiny są ssakami i oddychają powietrzem.']],
-  'Ptaki':[['Pingwiny potrafią:','latać wysoko','świetnie pływać','oddychać pod wodą','latać w nocy',1,'Pingwiny nie latają, ale są doskonałymi pływakami.'],['Ciało ptaków pokrywają:','futro','pióra','łuski','kolce',1,'Ciało ptaków pokrywają pióra.'],['Sowy najczęściej polują:','nocą','tylko w południe','pod wodą','zimą',0,'Wiele gatunków sów poluje nocą.']],
-  'Gady':[['Węże mają:','dwie nogi','cztery nogi','brak nóg','sześć nóg',2,'Węże nie mają nóg.'],['Ciało żółwia chroni:','futro','pancerz','pióra','kolce',1,'Żółwia chroni pancerz.'],['Krokodyle to:','płazy','gady','ryby','owady',1,'Krokodyle należą do gadów.']],
-  'Płazy':[['Młoda żaba to:','kijanka','pisklę','gąsienica','źrebię',0,'Młoda żaba rozwija się z kijanki.'],['Kijanka oddycha głównie przez:','płuca','skrzela','pióra','wąsy',1,'Kijanki oddychają skrzelami.'],['Płazy mogą żyć:','tylko w wodzie','w wodzie i na lądzie','tylko na drzewach','tylko pod ziemią',1,'Płazy są związane ze środowiskiem wodnym i lądowym.']],
-  'Ryby':[['Ryby oddychają głównie przez:','płuca','skrzela','skórę','pióra',1,'Większość ryb oddycha skrzelami.'],['Największa ryba świata to:','żarłacz biały','rekin wielorybi','młot','tuńczyk',1,'Największą rybą jest rekin wielorybi.'],['Szkielet rekina jest zbudowany głównie z:','kości','chrząstki','drewna','muszli',1,'Szkielet rekina jest chrzęstny.']],
-  'Owady':[['Ile nóg ma owad?','4','6','8','10',1,'Owady mają sześć nóg.'],['Pszczoły pomagają roślinom przez:','zapylenie','kopanie nor','rozsiewanie kamieni','budowanie gniazd w wodzie',0,'Pszczoły zapylają kwiaty.'],['Młoda postać motyla to:','kijanka','gąsienica','pisklę','larwa żaby',1,'Motyl rozwija się między innymi przez stadium gąsienicy.']]
+const CATS={Ssaki:[["kot","🐱 KOT"],["pies","🐶 PIES"],["szczur","🐀 SZCZUR"],["krolik","🐰 KRÓLIK"],["chomik","🐹 CHOMIK"],["kon","🐴 KOŃ"],["delfin","🐬 DELFIN"],["lis","🦊 LIS"]],Ptaki:[["papuga","🦜 PAPUGA"],["sowa","🦉 SOWA"],["pingwin","🐧 PINGWIN"]],Gady:[["zolw","🐢 ŻÓŁW"],["waz","🐍 WĄŻ"],["krokodyl","🐊 KROKODYL"]],Plazy:[["zaba","🐸 ŻABA"],["aksolotl","😊 AKSOLOTL"]],Ryby:[["rekin","🦈 REKIN"],["zlota","🐠 ZŁOTA RYBKA"]],Owady:[["pszczola","🐝 PSZCZOŁA"],["motyl","🦋 MOTYL"],["biedronka","🐞 BIEDRONKA"]]};
+const D={
+kot:[["Ile śpi kot?","4-5h","8h","12-16h","20h",2,"70% życia!"],["Dźwięk zadowolenia?","Miau","Mruczenie","Syk","Wark",1,"Mruczenie."],["Najlepszy zmysł?","Smak","Węch","Słuch","Dotyk",2,"Słuch."],["Powolne mruganie?","Złość","Sen","Pocałunek","Głód",2,"Zaufanie."],["Rasa bez sierści?","Maine","Sfinks","Pers","Brytyjski",1,"Sfinks."]],
+pies:[["Ile śpi pies?","6-8h","10-14h","18h","22h",1,"10-14h."],["Najlepszy zmysł?","Wzrok","Słuch","Węch","Smak",2,"Węch."],["Ile zębów?","28","32","42","50",2,"42."],["Najszybszy?","Labrador","Greyhound","Buldog","Jamnik",1,"72 km/h."],["Czekolada truje?","Nie","Tak","Biała","Szczenięta",1,"Tak."]],
+szczur:[["Ile żyje?","1 rok","2-3 lata","5","10",1,"2-3 lata."],["Mądry?","Nie","Tak","Średnio","Biały",1,"Bardzo."],["Ile zębów?","8","12","16","20",2,"16."],["Śmieje się?","Nie","Tak","Biały","Młody",1,"Przy łaskotaniu."],["Pływa?","Nie","Tak","Biały","Wanna",1,"Świetnie."]],
+krolik:[["Co jedzi?","Mięso","Siano","Ser","Ryby",1,"Siano."],["Ile zębów?","16","20","28","32",2,"28."],["Skacze na?","10cm","50cm","1m","3m",2,"1m."],["Wymiotuje?","Tak","Nie","Czasem","Młody",1,"Nie."],["Ile śpi?","2h","8h","14h","20h",1,"8h."]],
+chomik:[["Aktywny?","Rano","Dzień","Noc","Zawsze",2,"Noc."],["Chowa jedzenie?","Ogon","Policzki","Łapa","Uszy",1,"Policzki."],["Ile żyje?","6 mies","2-3 lata","7","15",1,"2-3 lata."],["Sen zimowy?","Nigdy","Czasem","Zawsze","Latem",1,"Torpor."],["Km nocą?","100m","1km","9km","50km",2,"9km."]],
+kon:[["Ile śpi?","1h","3h","10h","18h",1,"3h."],["Śpi stojąc?","Nie","Tak","Źrebak","Stary",1,"Tak."],["Biegnie?","20","40","70 km/h","100",2,"70."],["Ile zębów?","20","28","36-44","60",2,"36-44."],["Co jedzi?","Mięso","Trawę","Ser","Ryby",1,"Trawę."]],
+delfin:[["Ryba?","Tak","Nie, ssak","Ptak","Gad",1,"Ssak."],["Oddycha?","Skrzela","Otwór na głowie","Uszy","Skóra",1,"Otwór."],["Pływa?","5","15","50 km/h","100",2,"50."],["Śpi?","Nie","Pół mózgu","Dzień","Zima",1,"Pół mózgu."],["Ile żyje?","5","15","40-60","100",2,"40-60."]],
+lis:[["Co jedzi?","Trawę","Wszystko","Ryby","Ser",1,"Wszystkożerny."],["Dom lisa?","Gniazdo","Nora","Jaskinia","Budka",1,"Nora."],["Ogon?","Krótki","Długi puszysty","Brak","Łysy",1,"Puszysty."],["Poluje?","Rano","Nocą","Południe","Nigdy",1,"Nocą."],["Młody lis?","Szczenię","Lisiątko","Kocię","Pisklę",1,"Lisiątko."]],
+papuga:[["Mówi?","Nie","Naśladuje","Śpiewa","Krzyczy",1,"Naśladuje."],["Ile żyje duża?","2","10","50-80","200",2,"50-80."],["Co jedzi?","Mięso","Nasiona i owoce","Ryby","Ser",1,"Nasiona."],["Największa?","Falista","Ara hiacyntowa","Nimfa","Kanarek",1,"Ara."],["Palce tył?","Nie","Tak 2","Przód","Brak",1,"2 i 2."]],
+sowa:[["Poluje?","Dzień","Noc","Rano","Nigdy",1,"Noc."],["Głowa?","90°","180°","270°","360°",2,"270°."],["Co jedzi?","Trawę","Myszy","Ser","Owoce",1,"Myszy."],["Widzi nocą?","Nie","Świetnie","Średnio","Dzień",1,"Świetnie."],["Młoda?","Pisklę","Sowiątko","Kocię","Szczenię",1,"Sowiątko."]],
+pingwin:[["Lata?","Tak","Nie","Czasem","Młody",1,"Pływa."],["Cesarski żyje?","Polska","Antarktyda","Afryka","Las",1,"Antarktyda."],["Co jedzi?","Trawę","Ryby i kryl","Ser","Owady",1,"Ryby."],["Pływa?","Słabo","Świetnie","Nie","Plecy",1,"Świetnie."],["Ptak?","Nie","Tak","Ryba","Ssak",1,"Ptak."]],
+zolw:[["Ile żyje?","5","20","100+","10",2,"100+."],["Zęby?","Tak","Nie, dziób","Dużo","Kły",1,"Dziób."],["Chronią go?","Futro","Pancerz","Kolce","Nic",1,"Pancerz."],["Morski wraca na plażę?","Nie","Tak, jaja","Czasem","Samiec",1,"Jaja."],["Chodzi?","30 km/h","5","0,3 km/h","15",2,"Wolno."]],
+waz:[["Nogi?","Tak","Nie","2","4",1,"Brak."],["Wącha?","Nosem","Językiem","Uszami","Ogonem",1,"Językiem."],["Wszystkie jadowite?","Tak","Nie","Zielone","Duże",1,"Nie."],["Zrzuca skórę?","Nigdy","Kilka razy/rok","Codziennie","Raz",1,"Kilka razy."],["Słyszy?","Świetnie","Czuje drgania","Jak człowiek","Nic",1,"Drgania."]],
+krokodyl:[["Gad?","Nie","Tak","Płaz","Ryba",1,"Gad."],["Żyje?","Pustynia","Przy wodzie","Góry","Las",1,"Woda."],["Zębów?","10","30","60-70","200",2,"60-70."],["Płacze?","Smutek","Nawilża oczy","Nigdy","Śmiech",1,"Nawilżanie."],["Bez jedzenia?","Dzień","Tydzień","Miesiące","Nigdy",2,"Miesiące."]],
+zaba:[["Młoda żaba?","Kijanka","Pisklę","Kocię","Gąsienica",0,"Kijanka."],["Płaz?","Nie","Tak","Gad","Ryba",1,"Płaz."],["Kijanka oddycha?","Płuca","Skrzela","Nos","Skóra",1,"Skrzela."],["Co jedzi?","Trawę","Owady","Ser","Ryby",1,"Owady."],["Pije ustami?","Tak","Nie, skórą","Czasem","Zimą",1,"Skórą."]],
+aksolotl:[["Czym jest?","Rybą","Płazem","Gadem","Owadem",1,"Płaz."],["Odbudowuje?","Nic","Nogi i serce","Ogon","Sierść",1,"Regeneracja."],["Dziko żyje?","Polska","Meksyk","Afryka","Australia",1,"Meksyk."],["Larwa całe życie?","Nie","Tak","Czasem","Samiec",1,"Tak."],["Na głowie?","Uszy","Skrzela","Rogi","Włosy",1,"Skrzela."]],
+rekin:[["Ryba?","Nie","Tak","Ssak","Gad",1,"Ryba."],["Zębów w życiu?","100","1000","Tysiące","10",2,"Tysiące."],["Największy?","Biały","Wielorybi","Młot","Tygrysi",1,"Wielorybi."],["Wielorybi je?","Ludzi","Plankton","Rekiny","Statki",1,"Plankton."],["Szkielet z?","Kości","Chrząstki","Drewna","Metalu",1,"Chrząstki."]],
+zlota:[["Ile żyje?","1 rok","5","10-15+","50",2,"10-15+."],["Pamięć 3 sekundy?","Tak","Nie, miesiące","Brak","1s",1,"Miesiące."],["Potrzebuje?","Kulę","Duże akwarium","Sól","Lód",1,"Duże akwarium."],["Żołądek?","Tak","Nie ma","2","Duży",1,"Nie ma."],["Pochodzi z?","Polski","Chin","Afryki","Morza",1,"Chiny."]],
+pszczola:[["Robi?","Mleko","Miód","Ser","Jajka",1,"Miód."],["Nóg?","4","6","8","10",1,"6."],["Rządzi?","Król","Królowa","Robotnica","Truteń",1,"Królowa."],["Zapyla?","Nie","Tak","Czasem","Róże",1,"Tak."],["Żądli?","Nie","Tak, raz","Wiele","Zimą",1,"Raz."]],
+motyl:[["Młody?","Kijanka","Gąsienica","Pisklę","Żaba",1,"Gąsienica."],["Potem?","Jajo","Poczwarka","Ryba","Ptak",1,"Poczwarka."],["Smakuje?","Językiem","Stopami","Skrzydłami","Czułkami",1,"Stopami."],["Nóg?","4","6","8","0",1,"6."],["Pije?","Mleko","Nektar","Krew","Ser",1,"Nektar."]],
+biedronka:[["Nóg?","4","6","8","10",1,"6."],["Co jedzi?","Liście","Mszyce","Ser","Miód",1,"Mszyce."],["Lata?","Nie","Tak","Skacze","Pływa",1,"Tak."],["Kropki?","Ozdoba","Ostrzegają","Kamuflaż","Nic",1,"Ostrzeżenie."],["Chrząszcz?","Nie","Tak","Motyl","Pszczoła",1,"Tak."]]
 };
-const labels={'n':'Klasy 1–3','s':'Klasy 4–6','w':'Klasy 7–8','d':'Dorosły'};
-let user=localStorage.getItem('quiz-player')||'',topic='',level='n',pool=[],round=[],index=0,score=0,amount=5,lastCount=5,lastMode='school';
-const $=id=>document.getElementById(id);
-function screen(id){document.querySelectorAll('.screen').forEach(el=>el.hidden=true);$(id).hidden=false}
-function setUser(name){user=name.trim()||'Gość';localStorage.setItem('quiz-player',user);$('player').textContent='Grasz jako '+user;$('best').textContent='🏆 Najlepszy wynik: '+(localStorage.getItem('quiz-best-'+user)||'brak');screen('home')}
-$('play').addEventListener('click',()=>setUser($('name').value));$('name').addEventListener('keydown',e=>{if(e.key==='Enter')$('play').click()});$('logout').addEventListener('click',()=>{localStorage.removeItem('quiz-player');user='';$('name').value='';screen('welcome')});
-document.querySelectorAll('[data-screen]').forEach(btn=>btn.addEventListener('click',()=>screen(btn.dataset.screen)));
-const icons={'Matematyka':'➗','Język polski':'📚','Język angielski':'🇬🇧','Przyroda i nauka':'🌿'};
-Object.keys(subjects).forEach(name=>{const b=document.createElement('button');b.className='subject';b.textContent=(icons[name]||'📘')+' '+name;b.addEventListener('click',()=>chooseTopic(name,'school'));$('subjects').appendChild(b)});
-Object.keys(animals).forEach((name,i)=>{const b=document.createElement('button');b.className='green';b.textContent=['🐾','🐦','🦎','🐸','🐠','🦋'][i]+' '+name;b.addEventListener('click',()=>chooseTopic(name,'animals'));$('categories').appendChild(b)});
-function chooseTopic(name,mode){topic=name;lastMode=mode;$('topic').textContent=name;screen('levels')}
- $('backFromLevels').addEventListener('click',()=>screen(lastMode==='school'?'school':'animals'));
-document.querySelectorAll('[data-level]').forEach(b=>b.addEventListener('click',()=>{level=b.dataset.level;screen('count')}));
-document.querySelectorAll('[data-count]').forEach(b=>b.addEventListener('click',()=>start(Number(b.dataset.count))));
-function shuffle(list){const a=[...list];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
-function mathQuestion(){let a,b,op,answer,q;if(level==='n'){a=Math.floor(Math.random()*16)+2;b=Math.floor(Math.random()*16)+2;op=Math.random()<.5?'+':'−';if(op==='−'&&b>a)[a,b]=[b,a];answer=op==='+'?a+b:a-b;q=`${a} ${op} ${b} = ?`}else if(level==='s'){a=Math.floor(Math.random()*12)+3;b=Math.floor(Math.random()*12)+3;op=Math.random()<.5?'×':'+';answer=op==='×'?a*b:a+b;q=`${a} ${op} ${b} = ?`}else if(level==='w'){a=Math.floor(Math.random()*20)+2;b=Math.floor(Math.random()*20)-10;answer=a+b;q=`${a} + (${b}) = ?`}else{a=Math.floor(Math.random()*20)+10;b=Math.floor(Math.random()*20)+10;answer=a*b;q=`${a} × ${b} = ?`}const options=[answer];while(options.length<4){const value=answer+Math.floor(Math.random()*19)-9;if(!options.includes(value))options.push(value)}const shuffled=shuffle(options);return[q,...shuffled.map(String),shuffled.indexOf(answer),`Wynik: ${answer}.`]}
-function start(count){amount=count;lastCount=count;let data;if(lastMode==='animals')data=animals[topic];else if(topic==='Matematyka')data=Array.from({length:Math.max(count,20)},mathQuestion);else data=subjects[topic][level];pool=shuffle(data);round=[];while(round.length<count)round.push(...shuffle(pool));round=round.slice(0,count);index=0;score=0;screen('quiz');renderQuestion()}
-function renderQuestion(){$('progress').textContent=`${topic} · ${labels[level]} · Pytanie ${index+1} z ${amount}`;$('question').textContent=round[index][0];$('feedback').textContent='';$('next').hidden=true;const box=$('answers');box.replaceChildren();for(let i=1;i<=4;i++){const btn=document.createElement('button');btn.className='answer';btn.textContent=round[index][i];btn.addEventListener('click',()=>answer(btn,i-1));box.appendChild(btn)}}
-function answer(selected,choice){const buttons=$('answers').querySelectorAll('button'),correct=round[index][5];buttons.forEach(b=>b.disabled=true);if(choice===correct){selected.classList.add('correct');$('feedback').textContent='Dobrze! '+round[index][6];score++}else{selected.classList.add('wrong');buttons[correct].classList.add('correct');$('feedback').textContent='Nie tym razem. '+round[index][6]}$('next').hidden=false}
-$('next').addEventListener('click',()=>{index++;if(index<amount)renderQuestion();else finish()});
-function finish(){screen('result');const percent=Math.round(score/amount*100),key='quiz-best-'+user,old=Number(localStorage.getItem(key)||0);$('resultTitle').textContent=percent===100?'Mistrz!':percent>=80?'Ekspert!':percent>=50?'Nieźle!':'Ćwicz dalej!';$('resultScore').textContent=`Twój wynik: ${score} / ${amount} (${percent}%)`;if(percent>old){localStorage.setItem(key,String(percent));$('resultBest').textContent='🏆 Nowy najlepszy wynik!'}else $('resultBest').textContent=`🏆 Najlepszy wynik: ${old}%`;$('best').textContent='🏆 Najlepszy wynik: '+Math.max(percent,old)+'%'}
-$('again').addEventListener('click',()=>start(lastCount));
-if(user){$('player').textContent='Grasz jako '+user;$('name').value=user;screen('home');$('best').textContent='🏆 Najlepszy wynik: '+(localStorage.getItem('quiz-best-'+user)||'brak')}else screen('welcome');
-</script>
-</body>
-</html>
+
+let mode="",subject="",subjectLabel="",klasa=0,cat="",an="",path="",A=[],i=0,sc=0,tot=0;
+let currentUser=store.getItem("quizUser")||"";
+
+function show(id){document.querySelectorAll(".screen").forEach(x=>x.style.display="none");document.getElementById(id).style.display="block"}
+function users(){try{return JSON.parse(store.getItem("quizUsers")||"{}")}catch(e){return{}}}
+function saveUsers(u){store.setItem("quizUsers",JSON.stringify(u))}
+function bestKey(){return "quizBest_"+currentUser}
+function showBest(){
+  let b=store.getItem(bestKey());
+  document.getElementById("bestScore").textContent=b?("🏆 Najlepszy wynik: "+b):"🏆 Brak wyniku";
+}
+function enterApp(name){
+  currentUser=name;store.setItem("quizUser",name);
+  document.getElementById("userName").textContent="👤 "+name;
+  document.getElementById("userBar").style.display="block";
+  showBest();show("home");
+}
+function doRegister(){
+  let n=document.getElementById("loginName").value.trim();
+  let p=document.getElementById("loginPass").value;
+  let info=document.getElementById("loginInfo");
+  if(n.length<3){info.textContent="Nazwa min. 3 znaki";return}
+  if(p.length<4){info.textContent="Hasło min. 4 znaki";return}
+  let u=users();
+  if(u[n]){info.textContent="Taki użytkownik już istnieje, kliknij Zaloguj się";return}
+  u[n]=p;saveUsers(u);enterApp(n);
+}
+function doLogin(){
+  let n=document.getElementById("loginName").value.trim();
+  let p=document.getElementById("loginPass").value;
+  let u=users();
+  if(u[n]&&u[n]===p)enterApp(n);
+  else document.getElementById("loginInfo").textContent="Zła nazwa albo hasło. Nie masz konta? Kliknij Załóż konto";
+}
+function guest(){enterApp("Gość")}
+function logout(){
+  store.removeItem("quizUser");
+  currentUser="";
+  document.getElementById("userBar").style.display="none";
+  document.getElementById("loginName").value="";
+  document.getElementById("loginPass").value="";
+  show("login");
+}
+
+function pickSubject(s,label){mode="szkola";subject=s;subjectLabel=label;document.getElementById("subjectTitle").textContent=label;show("classScreen")}
+function pickClass(k){klasa=k;let name=k==9?"Dorosły":"Klasa "+k;path="Szkoła > "+subjectLabel+" > "+name;document.getElementById("countTitle").textContent=path+" - ile pytań?";show("countScreen")}
+function pickCat(c){mode="zwierzeta";cat=c;document.getElementById("catTitle").textContent=c.toUpperCase();let b=document.getElementById("animals");b.innerHTML="";CATS[c].forEach(x=>{let btn=document.createElement("button");btn.className="big";btn.textContent=x[1];btn.onclick=()=>{an=x[0];path="Zwierzęta > "+cat+" > "+x[1];document.getElementById("countTitle").textContent=path+" - ile pytań?";show("countScreen")};b.appendChild(btn)});show("animalScreen")}
+function backCount(){show(mode=="szkola"?"classScreen":"animalScreen")}
+function rnd(a,b){return Math.floor(Math.random()*(b-a+1))+a}
+
+function mathQ(){let a,b,op,ans,q;
+ if(klasa<=2){a=rnd(2,20);b=rnd(2,20);op=Math.random()<.5?"+":"-";if(op=="-"&&b>a)[a,b]=[b,a];ans=op=="+"?a+b:a-b}
+ else if(klasa==3){a=rnd(2,10);b=rnd(2,10);op="×";ans=a*b}
+ else if(klasa<=5){let t=rnd(0,2);if(t==0){a=rnd(15,99);b=rnd(15,99);op="+";ans=a+b}else if(t==1){a=rnd(3,12);b=rnd(3,12);op="×";ans=a*b}else{b=rnd(2,12);ans=rnd(2,12);a=b*ans;op="÷"}}
+ else if(klasa==6){if(rnd(0,1)==0){a=rnd(2,15);q=a+"² = ?";ans=a*a}else{a=rnd(12,99);b=rnd(3,9);op="×";ans=a*b}}
+ else if(klasa<=8){let t=rnd(0,2);if(t==0){a=rnd(-20,20);b=rnd(-20,20);q=a+" + ("+b+") = ?";ans=a+b}else if(t==1){a=rnd(3,20);q="√"+(a*a)+" = ?";ans=a}else{a=rnd(2,12);b=rnd(2,12);q=a+"x = "+(a*b)+", x = ?";ans=b}}
+ else{let t=rnd(0,3);
+  if(t==0){a=rnd(12,35);q=a+"² = ?";ans=a*a}
+  else if(t==1){a=rnd(15,40);b=rnd(20,60);q=a+"% z "+(b*10)+" = ?";ans=a*b/10}
+  else if(t==2){a=rnd(3,12);q="log₂("+(2**a)+") = ?";ans=a}
+  else{a=rnd(6,30);b=rnd(6,30);q="Pole prostokąta "+a+" × "+b+" = ?";ans=a*b}}
+ if(!q)q=a+" "+op+" "+b+" = ?";
+ let opts=[ans];while(opts.length<4){let v=ans+rnd(-15,15);if(v!=ans&&!opts.includes(v))opts.push(v)}
+ opts.sort(()=>Math.random()-.5);
+ return [q,String(opts[0]),String(opts[1]),String(opts[2]),String(opts[3]),opts.indexOf(ans),"Wynik: "+ans];
+}
+
+function start(n){tot=n;A=[];
+ if(mode=="szkola"&&subject=="matma"){for(let k=0;k<n;k++)A.push(mathQ())}
+ else{let level=klasa==9?"d":klasa<=3?"n":klasa<=6?"s":"w";
+ let pool=mode=="szkola"?SCHOOL[subject][level]:D[an];
+ while(A.length<n)A=A.concat([...pool].sort(()=>Math.random()-.5));A=A.slice(0,n)}
+ i=0;sc=0;show("quiz");sh()}
+
+function sh(){document.getElementById("nextBtn").style.display="none";document.getElementById("f").textContent="";
+document.getElementById("p").textContent=path+" | Pytanie "+(i+1)+" z "+tot;
+document.getElementById("q").textContent=A[i][0];
+let o=document.getElementById("o");o.innerHTML="";
+for(let k=1;k<=4;k++){let x=document.createElement("button");x.textContent=A[i][k];x.onclick=(()=>ck(x,k-1));o.appendChild(x)}}
+
+function ck(x,k){let bs=document.querySelectorAll("#o button");bs.forEach(y=>y.disabled=true);let c=A[i][5];
+if(k==c){x.className="ok";document.getElementById("f").textContent="Dobrze! "+A[i][6];sc++}
+else{x.className="no";bs[c].className="ok";document.getElementById("f").textContent="Nie. "+A[i][6]}
+document.getElementById("nextBtn").style.display="block"}
+
+function next(){i++;if(i<tot)sh();else{
+ show("result");
+ document.getElementById("s").textContent="Wynik: "+sc+" / "+tot+" - "+path;
+ document.getElementById("t").textContent=sc==tot?"Mistrz!":sc/tot>=.8?"Ekspert!":sc/tot>=.5?"Nieźle!":"Nowicjusz";
+ let percent=Math.round(sc/tot*100);
+ let old=parseInt(store.getItem(bestKey()+"_percent")||"0");
+ if(percent>old){
+   store.setItem(bestKey()+"_percent",percent);
+   store.setItem(bestKey(),sc+"/"+tot+" ("+percent+"%) - "+path);
+   document.getElementById("best").textContent="🏆 Nowy najlepszy wynik!";
+ }else{
+   document.getElementById("best").textContent="🏆 Najlepszy wynik: "+(store.getItem(bestKey())||"brak");
+ }
+ showBest();
+}}
+
+if(currentUser)enterApp(currentUser);
+</script></body></html>
